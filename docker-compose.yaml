@@ -1,0 +1,48 @@
+services:
+  # Servidor Ubuntu + Redis
+  app-ubuntu:
+    image: ubuntu:latest
+    container_name: server-ubuntu
+    command: tail -f /dev/null # Mantém o contêiner ligado
+    networks:
+      - rede-alpha
+    depends_on:
+      - db-redis
+
+  db-redis:
+    image: redis:alpine
+    container_name: redis-db
+    networks:
+      - rede-alpha
+    volumes:
+      - vol-redis:/data
+
+  # Servidor CentOS + PostgreSQL
+  app-centos:
+    image: centos:7 # CentOS 7 é mais estável para Dockerhub
+    container_name: server-centos
+    command: tail -f /dev/null
+    networks:
+      - rede-beta
+    depends_on:
+      - db-postgres
+
+  db-postgres:
+    image: postgres:alpine
+    container_name: postgres-db
+    environment:
+      POSTGRES_PASSWORD: senha_exemplo
+    networks:
+      - rede-beta
+    volumes:
+      - vol-postgres:/var/lib/postgresql/data
+
+networks:
+  rede-alpha:
+    driver: bridge
+  rede-beta:
+    driver: bridge
+
+volumes:
+  vol-redis:    
+  vol-postgres:
